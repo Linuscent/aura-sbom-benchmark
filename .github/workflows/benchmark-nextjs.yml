@@ -1,0 +1,29 @@
+name: Benchmark - Next.js
+
+on:
+  workflow_dispatch:
+    inputs:
+      next_version:
+        description: "Next.js release version to benchmark (e.g. v15.3.0)"
+        required: true
+        type: string
+
+jobs:
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: vercel/next.js
+          ref: ${{ inputs.next_version }}
+
+      - uses: sbomify/sbomify-action@master
+        env:
+          LOCK_FILE: pnpm-lock.yaml
+          OUTPUT_FILE: sbom.cdx.json
+          UPLOAD: false
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom-nextjs-${{ inputs.next_version }}
+          path: sbom.cdx.json
